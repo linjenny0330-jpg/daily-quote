@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="每日一句">
+<meta name="theme-color" content="#1a1a2e">
+<title>每日一句</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --accent: #e8c77d;
+    --accent2: #c9a55e;
+    --text: #f0ead6;
+    --text-muted: #8a8070;
+    --positive: #7ecac3;
+    --negative: #e07b7b;
+    --border: rgba(232,199,125,0.15);
+    --shadow: 0 8px 40px rgba(0,0,0,0.5);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(126,202,195,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(232,199,125,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(224,123,123,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 52px 0 24px;
+  }
+
+  .header-title {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+
+  .date-badge {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+
+  /* Main quote card */
+  .quote-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 32px 32px;
+    margin-bottom: 16px;
+    position: relative;
+    box-shadow: var(--shadow);
+    animation: fadeSlideIn 0.6s ease both;
+    overflow: hidden;
+  }
+
+  .quote-card::before {
+    content: '❝';
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    font-size: 3.5rem;
+    line-height: 1;
+    opacity: 0.08;
+    font-family: Georgia, serif;
+    color: var(--accent);
+  }
+
+  .quote-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .quote-tag.positive {
+    background: rgba(126,202,195,0.12);
+    color: var(--positive);
+    border: 1px solid rgba(126,202,195,0.25);
+  }
+
+  .quote-tag.negative {
+    background: rgba(224,123,123,0.12);
+    color: var(--negative);
+    border: 1px solid rgba(224,123,123,0.25);
+  }
+
+  .quote-tag.custom {
+    background: rgba(232,199,125,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(232,199,125,0.2);
+  }
+
+  .quote-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .quote-text {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.8;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  .quote-source {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Divider */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 16px;
+  }
+
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.05em;
+    -webkit-appearance: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #1a1a2e;
+    box-shadow: 0 4px 20px rgba(232,199,125,0.25);
+  }
+
+  .btn-primary:active { transform: scale(0.97); box-shadow: none; }
+
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:active { background: var(--surface2); transform: scale(0.97); }
+
+  .btn-icon {
+    font-size: 1.1rem;
+  }
+
+  /* Add form */
+  .add-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 8px;
+  }
+
+  .add-section h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  .field-group { margin-bottom: 12px; }
+
+  .field-group label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    resize: none;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  textarea { min-height: 80px; }
+
+  .type-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .type-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-family: 'Noto Sans TC', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .type-btn.active.positive {
+    border-color: var(--positive);
+    background: rgba(126,202,195,0.1);
+    color: var(--positive);
+  }
+
+  .type-btn.active.negative {
+    border-color: var(--negative);
+    background: rgba(224,123,123,0.1);
+    color: var(--negative);
+  }
+
+  /* Quote list */
+  .quotes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .quote-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 16px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    animation: fadeSlideIn 0.3s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-item-bar {
+    width: 3px;
+    border-radius: 3px;
+    align-self: stretch;
+    flex-shrink: 0;
+    min-height: 24px;
+  }
+
+  .quote-item-bar.positive { background: var(--positive); }
+  .quote-item-bar.negative { background: var(--negative); }
+  .quote-item-bar.custom { background: var(--accent); }
+
+  .quote-item-content { flex: 1; min-width: 0; }
+
+  .quote-item-text {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    word-break: break-all;
+  }
+
+  .quote-item-meta {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+    flex-shrink: 0;
+    opacity: 0.5;
+    transition: opacity 0.2s, color 0.2s;
+    line-height: 1;
+  }
+
+  .delete-btn:active { opacity: 1; color: var(--negative); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 16px;
+    gap: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #1a1a2e;
+    font-weight: 700;
+  }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeSlideIn 0.35s ease both; }
+
+  /* Animations */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .spinning { animation: spin 0.5s ease; }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent);
+    color: #1a1a2e;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.6; }
+
+  /* Scroll */
+  .scroll-area { max-height: 60vh; overflow-y: auto; padding-right: 2px; }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="header-title">每 日 一 句</div>
+    <div class="date-badge" id="dateBadge"></div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today')">今日語錄</button>
+    <button class="tab" onclick="switchTab('draw')">再抽一句</button>
+    <button class="tab" onclick="switchTab('manage')">管理語錄</button>
+  </div>
+
+  <!-- Today View -->
+  <div class="view active" id="view-today">
+    <div class="quote-card" id="todayCard">
+      <div class="quote-label">今 日 語 錄</div>
+      <div class="quote-tag" id="todayTag"></div>
+      <div class="quote-text" id="todayText"></div>
+      <div class="quote-source" id="todaySource"></div>
+    </div>
+    <button class="btn btn-ghost" onclick="shareQuote()" style="margin-top:8px;">
+      <span class="btn-icon">↗</span> 分享這句話
+    </button>
+  </div>
+
+  <!-- Draw View -->
+  <div class="view" id="view-draw">
+    <div class="quote-card" id="drawCard">
+      <div class="quote-label">隨 機 語 錄</div>
+      <div class="quote-tag" id="drawTag"></div>
+      <div class="quote-text" id="drawText"></div>
+      <div class="quote-source" id="drawSource"></div>
+    </div>
+    <button class="btn btn-primary" onclick="drawRandom()" style="margin-top:8px;" id="drawBtn">
+      <span class="btn-icon" id="drawIcon">✦</span> 再抽一句
+    </button>
+  </div>
+
+  <!-- Manage View -->
+  <div class="view" id="view-manage">
+
+    <!-- Add form -->
+    <div class="add-section">
+      <h3>✦ 新增語錄</h3>
+      <div class="field-group">
+        <label>語錄內容 *</label>
+        <textarea id="newQuoteText" placeholder="輸入你想記錄的句子…" rows="3"></textarea>
+      </div>
+      <div class="field-group">
+        <label>來源 / 出處（選填）</label>
+        <input type="text" id="newQuoteSource" placeholder="例：村上春樹、電影《星際效應》…">
+      </div>
+      <div class="field-group">
+        <label>語錄類型</label>
+        <div class="type-toggle">
+          <button class="type-btn active positive" id="typePos" onclick="selectType('positive')">☀ 正能量</button>
+          <button class="type-btn negative" id="typeNeg" onclick="selectType('negative')">🌧 負能量</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addQuote()">
+        <span>＋</span> 加入語錄庫
+      </button>
+    </div>
+
+    <!-- List -->
+    <div class="section-divider">
+      <span class="section-label">我的語錄庫</span>
+    </div>
+
+    <div class="tabs" style="margin-bottom:12px;">
+      <button class="tab active" id="filterAll" onclick="filterList('all')">全部</button>
+      <button class="tab" id="filterPos" onclick="filterList('positive')">正能量</button>
+      <button class="tab" id="filterNeg" onclick="filterList('negative')">負能量</button>
+      <button class="tab" id="filterCustom" onclick="filterList('custom')">我的</button>
+    </div>
+
+    <div class="scroll-area">
+      <div class="quotes-list" id="quotesList"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Built-in quotes ───────────────────────────────────────────
+const BUILTIN = [
+  // Positive (8)
+  { text: '每一個清晨都是全新的開始，昨天的失敗不代表今天的結局。', source: '佚名', type: 'positive', id: 'b1' },
+  { text: '你不需要完美，你只需要繼續前進。', source: '佚名', type: 'positive', id: 'b2' },
+  { text: '最深的黑暗之後，往往是最燦爛的黎明。', source: '佚名', type: 'positive', id: 'b3' },
+  { text: '努力的人改變自己，堅持的人改變命運。', source: '佚名', type: 'positive', id: 'b4' },
+  { text: '即使走得很慢，也比站著不動要強。', source: '林肯', type: 'positive', id: 'b5' },
+  { text: '你所有的努力，都在悄悄地為你鋪路。', source: '佚名', type: 'positive', id: 'b6' },
+  { text: '不要等準備好了才開始，開始了才能準備好。', source: '佚名', type: 'positive', id: 'b7' },
+  { text: '世界上最偉大的力量，是一個人決心改變的那一刻。', source: '佚名', type: 'positive', id: 'b8' },
+  // Negative / realistic (7)
+  { text: '有些路，就是要一個人走。', source: '佚名', type: 'negative', id: 'b9' },
+  { text: '不是每一份努力都有回報，但每一次放棄都一定沒有。', source: '佚名', type: 'negative', id: 'b10' },
+  { text: '人生最大的悲哀，不是失敗，而是從未真正嘗試過。', source: '佚名', type: 'negative', id: 'b11' },
+  { text: '你以為的無所謂，其實是傷得太深之後學會的偽裝。', source: '佚名', type: 'negative', id: 'b12' },
+  { text: '時間不等人，你以為還早，轉眼就老了。', source: '佚名', type: 'negative', id: 'b13' },
+  { text: '有些人離開了，才明白那才是生命裡最重要的存在。', source: '佚名', type: 'negative', id: 'b14' },
+  { text: '很多事，盡力了，結局還是讓人心碎。', source: '佚名', type: 'negative', id: 'b15' },
+];
+
+// ─── Storage helpers ────────────────────────────────────────────
+const STORAGE_KEY = 'daily_quote_custom';
+const DRAWN_KEY   = 'daily_quote_drawn';
+
+function getCustom() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+
+function saveCustom(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+
+function allQuotes() {
+  return [...BUILTIN, ...getCustom()];
+}
+
+// ─── Today's quote (fixed per day) ─────────────────────────────
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function getTodayQuote() {
+  const pool = allQuotes();
+  // Deterministic daily index
+  const key = todayKey();
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return pool[hash % pool.length];
+}
+
+// ─── Random draw ────────────────────────────────────────────────
+let lastDrawn = null;
+
+function drawRandom() {
+  const pool = allQuotes();
+  let q;
+  if (pool.length === 1) { q = pool[0]; }
+  else {
+    do { q = pool[Math.floor(Math.random() * pool.length)]; }
+    while (q.id === (lastDrawn && lastDrawn.id));
+  }
+  lastDrawn = q;
+  renderQuote(q, 'draw');
+
+  // Spin icon briefly
+  const icon = document.getElementById('drawIcon');
+  icon.classList.remove('spinning');
+  void icon.offsetWidth;
+  icon.classList.add('spinning');
+  setTimeout(() => icon.classList.remove('spinning'), 500);
+}
+
+// ─── Render helpers ─────────────────────────────────────────────
+const TYPE_LABEL = { positive: '☀ 正能量', negative: '🌧 負能量', custom: '✦ 我的語錄' };
+
+function renderQuote(q, prefix) {
+  const tag  = document.getElementById(prefix + 'Tag');
+  const text = document.getElementById(prefix + 'Text');
+  const src  = document.getElementById(prefix + 'Source');
+  const type = q.type || 'custom';
+  tag.className = 'quote-tag ' + type;
+  tag.textContent = TYPE_LABEL[type];
+  text.textContent = q.text;
+  src.textContent  = q.source ? '── ' + q.source : '';
+}
+
+// ─── Date badge ─────────────────────────────────────────────────
+function setDateBadge() {
+  const d = new Date();
+  const days = ['日','一','二','三','四','五','六'];
+  document.getElementById('dateBadge').textContent =
+    `${d.getMonth()+1}/${d.getDate()} 週${days[d.getDay()]}`;
+}
+
+// ─── Tab switching ──────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tabs:first-of-type .tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const tabs = document.querySelectorAll('.tabs:first-of-type .tab');
+  const idx = { today:0, draw:1, manage:2 }[name];
+  tabs[idx].classList.add('active');
+
+  if (name === 'manage') renderList('all');
+  if (name === 'draw' && !lastDrawn) drawRandom();
+}
+
+// ─── Quote list ─────────────────────────────────────────────────
+let currentFilter = 'all';
+
+function filterList(f) {
+  currentFilter = f;
+  ['All','Pos','Neg','Custom'].forEach(n => {
+    document.getElementById('filter'+n).classList.remove('active');
+  });
+  const map = { all:'All', positive:'Pos', negative:'Neg', custom:'Custom' };
+  document.getElementById('filter'+map[f]).classList.add('active');
+  renderList(f);
+}
+
+function renderList(filter) {
+  const list = document.getElementById('quotesList');
+  const custom = getCustom();
+  let pool;
+  if (filter === 'custom') {
+    pool = custom;
+  } else if (filter === 'all') {
+    pool = [...BUILTIN, ...custom];
+  } else {
+    pool = [...BUILTIN.filter(q => q.type === filter), ...custom.filter(q => q.type === filter)];
+  }
+
+  if (!pool.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>這裡還沒有語錄<br>去新增一句吧！</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = pool.map((q, i) => {
+    const type = q.type || 'custom';
+    const isCustom = !q.id.startsWith('b');
+    return `
+      <div class="quote-item" id="item-${q.id}">
+        <div class="quote-item-bar ${type}"></div>
+        <div class="quote-item-content">
+          <div class="quote-item-text">${escHtml(q.text)}</div>
+          <div class="quote-item-meta">${TYPE_LABEL[type]}${q.source ? ' · ' + escHtml(q.source) : ''}</div>
+        </div>
+        ${isCustom ? `<button class="delete-btn" onclick="deleteQuote('${q.id}')" title="刪除">✕</button>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Add / Delete ────────────────────────────────────────────────
+let selectedType = 'positive';
+
+function selectType(t) {
+  selectedType = t;
+  document.getElementById('typePos').className = 'type-btn positive' + (t==='positive'?' active':'');
+  document.getElementById('typeNeg').className = 'type-btn negative' + (t==='negative'?' active':'');
+}
+
+function addQuote() {
+  const text = document.getElementById('newQuoteText').value.trim();
+  if (!text) { showToast('請輸入語錄內容 🙏'); return; }
+  const source = document.getElementById('newQuoteSource').value.trim();
+  const custom = getCustom();
+  const newQ = {
+    text, source, type: selectedType,
+    id: 'c' + Date.now()
+  };
+  custom.unshift(newQ);
+  saveCustom(custom);
+  document.getElementById('newQuoteText').value = '';
+  document.getElementById('newQuoteSource').value = '';
+  renderList(currentFilter);
+  showToast('語錄已加入 ✦');
+}
+
+function deleteQuote(id) {
+  const custom = getCustom().filter(q => q.id !== id);
+  saveCustom(custom);
+  const el = document.getElementById('item-' + id);
+  if (el) {
+    el.style.transition = 'opacity 0.25s, transform 0.25s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(20px)';
+    setTimeout(() => renderList(currentFilter), 260);
+  }
+  showToast('已刪除');
+}
+
+// ─── Share ───────────────────────────────────────────────────────
+function shareQuote() {
+  const text = document.getElementById('todayText').textContent;
+  const src  = document.getElementById('todaySource').textContent;
+  const full = text + (src ? '\n' + src : '') + '\n\n— 每日一句 App';
+  if (navigator.share) {
+    navigator.share({ text: full }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(full).then(() => showToast('已複製到剪貼簿 ✦')).catch(() => showToast('請手動複製'));
+  }
+}
+
+// ─── Toast ───────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ─── Init ────────────────────────────────────────────────────────
+setDateBadge();
+const tq = getTodayQuote();
+renderQuote(tq, 'today');
+</script>
+</body>
+</html>
